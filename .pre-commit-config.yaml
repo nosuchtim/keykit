@@ -7,7 +7,7 @@ repos:
     hooks:
       - id: check-added-large-files
         # Versioned Windows release archives are intentionally checked in.
-        exclude: ^dist/key[0-9]+_win\.zip$
+        exclude: ^dist/key[0-9]+_win(_winmm)?\.zip$
       - id: check-case-conflict
       - id: check-json
       - id: check-merge-conflict

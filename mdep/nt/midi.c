@@ -16,6 +16,7 @@
 #include "../rtmidi/keykit_backend.h"
 #include "../rtmidi/keykit_port_names.h"
 #include "../rtmidi/keykit_loopbacks.h"
+#include "../rtmidi/keykit_midi_output.h"
 
 int udp_send(PORTHANDLE mp, char* msg, int msgsize);
 
@@ -107,68 +108,18 @@ mdep_putnmidi(int n, char *cp, Midiport * pport)
 	if (windevno == MIDI_NOSUCH_DEV)
 		return;
 
-	int sofar = 0;
-	int firststatus = 0;
-	while (sofar < n) {
-		char *p = cp + sofar;
-		int byte0 = *p & 0xff;
-		int status = byte0 & 0xf0;
-		BOOL isrunning = ((byte0 & 0x80) == 0);
-		if (isrunning) {
-			// Allow running status within a single buffer given to mdep_putnmidi.
-			status = firststatus;
-		}
-		else {
-			firststatus = status;
-		}
-		int expecting = 0;
-		switch (status) {
-		case NOTEON:
-		case NOTEOFF:
-		case PRESSURE:
-		case CONTROLLER:
-		case PITCHBEND:
-			expecting = 3;
-			break;
-		case PROGRAM:
-		case CHANPRESSURE:
-			expecting = 2;
-			break;
-		}
-		if ( isrunning ) {
-			expecting -= 1;
-		}
-		switch (byte0) {
-			case MIDISTART:
-			case MIDICONTINUE:
-			case MIDISTOP:
-				expecting = 1;
-		}
-		if (expecting != 0) {
-
-			// When we know the length to expect,
-			// we allow putnmidi to send multiple messages,
-			// including possibly running status.
-
-			// But if we don't have enough bytes...
-			int bytesleft = n - sofar;
-			if (bytesleft < expecting) {
-				eprint("Incomplete MIDI messages can't be handled by the Windows version\n");
-				break;
-			}
-
-			if (rtmidi_out_send_message(rtmidiout[windevno], p, expecting) != 0 || !rtmidiout[windevno]->ok) {
-				eprint("MIDI output error: %s\n", rtmidiout[windevno]->msg);
-				return;
-			}
-			sofar += expecting;
-
-		} else {
-			// BUT otherwise, we send exactly what we've been given.
-			if (rtmidi_out_send_message(rtmidiout[windevno], p, n) != 0 || !rtmidiout[windevno]->ok)
-				eprint("MIDI output error: %s\n", rtmidiout[windevno]->msg);
-			break;
-		}
+	switch (keykit_send_midi_buffer(rtmidiout[windevno], (const unsigned char *)cp, n)) {
+	case KEYKIT_MIDI_OUTPUT_NO_STATUS:
+		eprint("MIDI output: data bytes without a status byte; event stopped\n");
+		break;
+	case KEYKIT_MIDI_OUTPUT_INCOMPLETE:
+		eprint("Incomplete MIDI messages can't be handled by the Windows version\n");
+		break;
+	case KEYKIT_MIDI_OUTPUT_ERROR:
+		eprint("MIDI output error: %s\n", rtmidiout[windevno]->msg);
+		break;
+	case KEYKIT_MIDI_OUTPUT_OK:
+		break;
 	}
 }
 

@@ -92,7 +92,8 @@ KeyKit's C sources retain their existing compiler settings. Build KeyKit through
 powershell -NoProfile -ExecutionPolicy Bypass -File rtmidi/build-windows.ps1 -Test
 ```
 
-The tests cover backend selection, port names and duplicate/collision handling,
+The tests cover Windows output parsing (including orphan data bytes, running
+status, and mixed short-message/SysEx buffers), backend selection, port names and duplicate/collision handling,
 and probe the real library, including construction and enumeration of the
 selected backend. The WinMM probe compares RtMidi's names directly to driver
 capabilities in both directions. When `bin/lowkey.exe` is available, CTest also

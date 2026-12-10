@@ -96,6 +96,8 @@ tjt.exe : tjt.obj
 rtmidilib:
 	powershell -NoProfile -ExecutionPolicy Bypass -File ..\rtmidi\build-windows.ps1
 
+midi.obj: midi.c ..\rtmidi\keykit_midi_output.h
+
 .c.obj:
 	$(CC) -c $(DEBUGCC) $(cflags) -I. $(cvars) $*.c
 

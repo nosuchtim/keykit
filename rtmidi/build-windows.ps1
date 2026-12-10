@@ -60,7 +60,7 @@ if ($withWms) {
 & $cmakePath @configureArgs
 if ($LASTEXITCODE) { throw 'RtMidi CMake configuration failed.' }
 $targets = @('rtmidi')
-if ($Test) { $targets += @('backend_selection_test', 'port_names_test', 'rtmidi_probe') }
+if ($Test) { $targets += @('midi_output_test', 'backend_selection_test', 'port_names_test', 'rtmidi_probe') }
 if ($Test -and $withWms) { $targets += 'wms_loopback_check' }
 & $cmakePath --build $buildDir --config $Configuration --target @targets
 if ($LASTEXITCODE) { throw 'RtMidi build failed.' }

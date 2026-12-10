@@ -36,6 +36,11 @@ endif()
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(midi_output_test ../tests/midi_output_test.cpp)
+    target_include_directories(midi_output_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_compile_features(midi_output_test PRIVATE cxx_std_11)
+    add_test(NAME midi_output COMMAND midi_output_test)
+
     add_executable(backend_selection_test ../tests/midi_backend_test.cpp keykit_backend.cpp)
     target_include_directories(backend_selection_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
     target_compile_features(backend_selection_test PRIVATE cxx_std_11)

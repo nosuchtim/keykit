@@ -259,8 +259,11 @@ distribution_nt : updateversion
 	rm -fr dist/nt
 	rm -fr dist/key
 
+# Keep this recipe compatible with NMAKE. Windows uses python.exe on PATH.
 updateversion :
-	$(shell command -v python3 || echo python) updateversion.py
+	@sh -c "case $$OS in Windows_NT) exec python updateversion.py;; esac; \
+		if command -v python3 >/dev/null 2>&1; then exec python3 updateversion.py; \
+		else exec python updateversion.py; fi"
 
 flip_all:
 	$(RMCR) src/*.c src/*.h src/makefile
